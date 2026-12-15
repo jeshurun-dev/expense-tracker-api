@@ -4,6 +4,7 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -14,9 +15,12 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-	//for learning only
-	//later we will move it to application properties
-	private static final String SECRET_KEY = "my-super-secret-key-my-super-secret-key";
+	//Secret Key to sign JWT
+	private final String SECRET_KEY;
+	
+	public JwtService(@Value("${jwt.secret}") String secretKey) {
+		this.SECRET_KEY = secretKey;
+	}
 	
 	private SecretKey getSignInKey() {
 		//convert the secret string into a SecretKey used for signing/verifying JWTs

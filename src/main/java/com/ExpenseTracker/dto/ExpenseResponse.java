@@ -1,6 +1,6 @@
 package com.ExpenseTracker.dto;
 
-public class TrackerResponse {
+public class ExpenseResponse {
 
     private int id;
 	
@@ -16,7 +16,7 @@ public class TrackerResponse {
 	
 	private String userName;
 
-	public TrackerResponse(int id, String title, double amount, String category, String description) {
+	public ExpenseResponse(int id, String title, double amount, String category, String description) {
 		this.id = id;
 		this.title = title;
 		this.amount = amount;
@@ -24,7 +24,7 @@ public class TrackerResponse {
 		this.description = description;
 	}
 	
-	public TrackerResponse(int id, String title, double amount, String category, String description, int userId) {
+	public ExpenseResponse(int id, String title, double amount, String category, String description, int userId) {
 		this.id = id;
 		this.title = title;
 		this.amount = amount;
@@ -33,7 +33,7 @@ public class TrackerResponse {
 		this.userId = userId;
 	}
 	
-	public TrackerResponse(int id, String title, double amount, String category, String description, String userName) {
+	public ExpenseResponse(int id, String title, double amount, String category, String description, String userName) {
 		this.id = id;
 		this.title = title;
 		this.amount = amount;

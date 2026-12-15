@@ -47,12 +47,11 @@ public class UserService {
 	}
 	public UserResponse addUser(UserRequest request) {
 		
-		UserEntity user = new UserEntity(request.getName(), request.getEmail(), request.getPassword());
+		UserEntity user = new UserEntity(request.getName(), 
+				request.getEmail(), passwordEncoder.encode(request.getPassword()));
 		
 		//only users can create new users/accounts. There will be default admins added directly to DB
 		user.setRole("USER");
-		
-		user.setPassword(passwordEncoder.encode(request.getPassword()));
 		
 		logger.info("Adding new user: {}", request.getName());
 		
@@ -78,14 +77,6 @@ public class UserService {
 		
 		return mapToResponse(user);		
 	}
-	
-	public UserDetailsResponse getExpensesByUser() {
-		
-		UserEntity user = getCurrentUser();
-		
-		return new UserDetailsResponse(user.getId(), user.getName(), user.getEmail(), user.getExpenses());
-		
-	}
 
 	public String updatePassword(PasswordUpdateRequest password) {
 		
@@ -95,7 +86,7 @@ public class UserService {
 			user.setPassword(passwordEncoder.encode(password.getNewPassword()));
 		}
 		else {
-			throw new InvalidPasswordException("Please enter your old password correctky");
+			throw new InvalidPasswordException("Please enter your old password correctly");
 		}
 		
 		repository.save(user);

@@ -3,7 +3,7 @@ package com.ExpenseTracker.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
-public class TrackerRequest {
+public class ExpenseRequest {
 	
 	@NotBlank(message = "Title is required")
 	private String title;
@@ -18,7 +18,7 @@ public class TrackerRequest {
 	private String description;
 	
 	
-	public TrackerRequest(String title, double amount, String category, String description) {
+	public ExpenseRequest(String title, double amount, String category, String description) {
 		this.title = title;
 		this.amount = amount;
 		this.category = category;

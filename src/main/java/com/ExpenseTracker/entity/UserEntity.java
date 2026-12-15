@@ -27,7 +27,7 @@ public class UserEntity {
 	
 	@OneToMany(mappedBy = "user")
 	@JsonManagedReference
-	private List<TrackerEntity> expenses;
+	private List<ExpenseEntity> expenses;
 	
 	public UserEntity(String name, String email) {
 		this.name = name;
@@ -45,11 +45,11 @@ public class UserEntity {
 		
 	}
 
-	public List<TrackerEntity> getExpenses() {
+	public List<ExpenseEntity> getExpenses() {
 		return expenses;
 	}
 
-	public void setExpenses(List<TrackerEntity> expenses) {
+	public void setExpenses(List<ExpenseEntity> expenses) {
 		this.expenses = expenses;
 	}
 

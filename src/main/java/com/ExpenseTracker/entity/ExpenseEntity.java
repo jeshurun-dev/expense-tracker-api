@@ -10,7 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-public class TrackerEntity {
+public class ExpenseEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,11 +29,11 @@ public class TrackerEntity {
 	@JsonBackReference
 	private UserEntity user;
 	
-	public TrackerEntity() {
+	public ExpenseEntity() {
 		
 	}
 	
-	public TrackerEntity(String title, double amount, String category, String description) {
+	public ExpenseEntity(String title, double amount, String category, String description) {
 		this.title = title;
 		this.amount = amount;
 		this.category = category;

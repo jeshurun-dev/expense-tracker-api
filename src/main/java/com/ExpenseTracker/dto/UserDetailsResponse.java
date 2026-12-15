@@ -2,7 +2,7 @@ package com.ExpenseTracker.dto;
 
 import java.util.List;
 
-import com.ExpenseTracker.entity.TrackerEntity;
+import com.ExpenseTracker.entity.ExpenseEntity;
 
 public class UserDetailsResponse {
 
@@ -12,9 +12,9 @@ public class UserDetailsResponse {
 	
 	private String email;
 
-	private List<TrackerEntity> expenses;
+	private List<ExpenseEntity> expenses;
 
-	public UserDetailsResponse(int userId, String name, String email, List<TrackerEntity> expenses) {
+	public UserDetailsResponse(int userId, String name, String email, List<ExpenseEntity> expenses) {
 		this.userId = userId;
 		this.name = name;
 		this.email = email;
@@ -33,11 +33,11 @@ public class UserDetailsResponse {
 		return email;
 	}
 
-	public List<TrackerEntity> getExpenses() {
+	public List<ExpenseEntity> getExpenses() {
 		return expenses;
 	}
 
-	public void setExpenses(List<TrackerEntity> expenses) {
+	public void setExpenses(List<ExpenseEntity> expenses) {
 		this.expenses = expenses;
 	}
 	
