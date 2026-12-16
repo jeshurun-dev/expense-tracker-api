@@ -102,6 +102,11 @@ public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Integer>
 	
 	@Query("SELECT new com.ExpenseTracker.dto.ExpenseUserResponse(e.title, e.amount, e.user.name) FROM ExpenseEntity e")
 	Page<ExpenseUserResponse> getAllExpensesAndUsers(Pageable pageable);
+	
+	@Query("SELECT new com.ExpenseTracker.dto.ExpenseUserResponse(e.title, e.amount, e.user.name) FROM ExpenseEntity e WHERE e.user.id = :userId")
+	Page<ExpenseUserResponse> getExpensesAndUsersByUserId(
+	        @Param("userId") Integer userId,
+	        Pageable pageable);
 
 	@Query("SELECT new com.ExpenseTracker.dto.CategoryExpenseSummary(e.category, SUM(e.amount)) FROM ExpenseEntity e GROUP BY e.category HAVING SUM(e.amount) > :amount")
 	List<CategoryExpenseSummary> getCategorySummary(@Param("amount") Double amount);

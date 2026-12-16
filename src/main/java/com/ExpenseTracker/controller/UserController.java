@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ExpenseTracker.dto.ApiResponse;
 import com.ExpenseTracker.dto.PasswordUpdateRequest;
-import com.ExpenseTracker.dto.UserDetailsResponse;
 import com.ExpenseTracker.dto.UserRequest;
 import com.ExpenseTracker.dto.UserResponse;
 import com.ExpenseTracker.service.UserService;
@@ -38,7 +37,8 @@ public class UserController {
 	}
 	
 	@Operation(
-			summary = "Register a new user")
+			summary = "Register a new user",
+			description = "Creates a new user account. All accounts registered through this endpoint are assigned the USER role by default.")
 	@PostMapping("/add-user")
 	public ResponseEntity<ApiResponse<UserResponse>> addUser(@Valid @RequestBody UserRequest request){
 	
@@ -50,7 +50,8 @@ public class UserController {
 	}
 	
 	@Operation(
-			summary = "Get all users (Admin only)")
+			summary = "Get all users (Admin only)",
+			description = "Retrieves a list of all registered users. Accessible only to ADMIN accounts.")
 	@GetMapping("/all-users")
 	public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers(){
 		
@@ -61,7 +62,8 @@ public class UserController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	@Operation(
-			summary = "Get user details by User ID (Admin only)")
+			summary = "Get user details by User ID (Admin only)",
+			description = "Retrieves user details for the specified user ID. Accessible only to ADMIN accounts.")
 	@GetMapping("/user-details/{id}")
 	public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable int id) {
 
@@ -73,7 +75,8 @@ public class UserController {
 	}
 	
 	@Operation(
-			summary = "Change/Update password")
+			summary = "Change/Update password",
+			description = "Allows the authenticated user to change their own password by providing their current password and a new password. Both USER and ADMIN can use this endpoint.")
 	@PatchMapping("/change-password")
 	public ResponseEntity<ApiResponse<String>> udpateUserPassword(@Valid @RequestBody PasswordUpdateRequest request){
 		
@@ -85,7 +88,8 @@ public class UserController {
 	}
 	
 	@Operation(
-			summary = "Delete an expense")
+			summary = "Delete own account or another user (Admin only for others)",
+			description = "USER can delete only their own account. ADMIN can delete other users' accounts but cannot delete their own account.")
 	@DeleteMapping("/delete-user/{id}")
 	public ResponseEntity<ApiResponse<UserResponse>> deleteUserById(@PathVariable int id){
 		

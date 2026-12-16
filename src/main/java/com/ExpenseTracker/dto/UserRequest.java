@@ -13,7 +13,8 @@ public class UserRequest {
 	@NotBlank(message = "email is required")
 	private String email;
 	
-	@Size(min = 6, message ="password should be atleast 6 characters long")
+	@NotBlank(message = "Password is required")
+	@Size(min = 6, message = "Password should be at least 6 characters long")
 	private String password;
 	
 	//private String role;

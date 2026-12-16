@@ -41,8 +41,9 @@ public class ExpenseController {
 	}
 	
 	@Operation(
-			summary = "Add an expense"
-			)
+		    summary = "Add a new expense",
+		    description = "Creates an expense for the currently authenticated user. Both USER and ADMIN can add their own expenses."
+		)
 	@PostMapping("/add-expense")
 	public ResponseEntity<ApiResponse<ExpenseResponse>> addExpense(@Valid @RequestBody ExpenseRequest request){
 		
@@ -54,7 +55,9 @@ public class ExpenseController {
 	}
 	
 	@Operation(
-			summary = "Show all expeneses(Admin Only)")
+		    summary = "Get all expenses",
+		    description = "Retrieves paginated expenses. USER can view only their own expenses, while ADMIN can view expenses belonging to all users."
+		)
 	@GetMapping("/all-expenses")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getAllExpenses(@RequestParam int page, @RequestParam int size){
 		
@@ -66,7 +69,9 @@ public class ExpenseController {
 	}
 	
 	@Operation(
-			summary = "Show an expense")
+		    summary = "Get an expense by ID",
+		    description = "Retrieves an expense by its ID. USER can access only their own expenses, while ADMIN can access any expense."
+		)
 	@GetMapping("/{id}")
 	public ResponseEntity<ApiResponse<ExpenseResponse>> getExpenseById(@PathVariable int id){
 		
@@ -78,7 +83,9 @@ public class ExpenseController {
 	}
 	
 	@Operation(
-			summary = "Update an expense")
+		    summary = "Update an expense",
+		    description = "Updates an existing expense. Both USER and ADMIN can update only expenses they own."
+		)
 	@PutMapping("/{id}")
 	public ResponseEntity<ApiResponse<ExpenseResponse>> updateExpenseById(@PathVariable int id, @Valid @RequestBody ExpenseRequest request){
 		
@@ -90,7 +97,9 @@ public class ExpenseController {
 	}
 	
 	@Operation(
-			summary = "Delete an expense")
+		    summary = "Delete an expense",
+		    description = "Deletes an existing expense. Both USER and ADMIN can delete only expenses they own."
+		)
 	@DeleteMapping("/{id}")
 	public ResponseEntity<ApiResponse<ExpenseResponse>> deleteExpenseById(@PathVariable int id){
 		
@@ -102,7 +111,9 @@ public class ExpenseController {
 	}
 	
 	@Operation(
-			summary = "Get current user's expeneses")
+		    summary = "Get current user's expenses",
+		    description = "Retrieves the authenticated user's details and their expenses. ADMIN also receives only their own expenses through this endpoint."
+		)
 	@GetMapping("/my-expenses")
 	public ResponseEntity<ApiResponse<UserDetailsResponse>> getExpensesByUser() {
 
@@ -113,6 +124,9 @@ public class ExpenseController {
 	    return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses by category",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/category/{category}")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpensesByCategory(@PathVariable String category){
 		
@@ -123,6 +137,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses by title",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/title/{title}")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpenseByTitle(@PathVariable String title){
 		
@@ -133,6 +150,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
  	}
 	
+	@Operation(
+		    summary = "Get expenses by category and title",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/category/{category}/title/{title}")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpenseByCategoryAndTitle(@PathVariable String category, @PathVariable String title){
 		
@@ -143,6 +163,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses sorted in ascending order",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/sorted")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getSortedExpenses(@RequestParam String sortBy){
 		
@@ -153,6 +176,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses sorted in descending order",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/sortedDesc")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getSortedExpensesDescending(@RequestParam String sortBy){
 		
@@ -163,6 +189,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get paginated expenses sorted in ascending order",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/paginated&sorted")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getPaginatedAndSortedExpenses(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy){
 		
@@ -173,6 +202,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get paginated expenses sorted in descending order",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/paginated&sortedDesc")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getPaginatedAndSortedExpensesDesc(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy){
 		
@@ -183,6 +215,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Filter expenses by category with pagination and sorting",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/filter")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpensesByCategory(@RequestParam String category, @RequestParam int page, @RequestParam int size, @RequestParam String sortBy){
 		
@@ -193,6 +228,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Search expenses by keyword",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/search")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpensesContainingKeyword(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy, @RequestParam String keyword){
 		
@@ -203,6 +241,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses above a specified amount",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/amount")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpenseGreaterThan(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy, @RequestParam double amount){
 		
@@ -213,6 +254,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses within an amount range",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/amountRange")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpenseByAmountBetween(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy, @RequestParam double minAmount, @RequestParam double maxAmount){
 		
@@ -223,6 +267,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Search expenses by category and keyword",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/category/keyword")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpensesByCategoryAndKeyword(@RequestParam int page, @RequestParam int size, @RequestParam String category, @RequestParam String keyword){
 		
@@ -233,6 +280,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Search expenses by amount and keyword",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/amount/keyword")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getExpenseByAmountAndKeyword(@RequestParam int page, @RequestParam int size, @RequestParam double amount, @RequestParam String keyword){
 		
@@ -243,6 +293,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get total expenses by category",
+		    description = "USER receives aggregated results based only on their own expenses, while ADMIN receives results across all users' expenses.")
 	@GetMapping("/totalAmount/category")
 	public ResponseEntity<ApiResponse<Double>> getTotalExpensesByCategory(@RequestParam String category){
 		
@@ -253,6 +306,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expense overview",
+		    description = "USER receives aggregated results based only on their own expenses, while ADMIN receives results across all users' expenses.")
 	@GetMapping("/overview")
 	public ResponseEntity<ApiResponse<Map<String, Object>>> getExpensesOverview(){
 		
@@ -263,6 +319,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses with associated user details",
+		    description = "USER receives aggregated results based only on their own expenses, while ADMIN receives results across all users' expenses.")
 	@GetMapping("/expense-user")
 	public ResponseEntity<ApiResponse<List<ExpenseUserResponse>>> getExpensesAndUser(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy){
 		
@@ -273,6 +332,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get category-wise expense summary",
+		    description = "USER receives aggregated results based only on their own expenses, while ADMIN receives results across all users' expenses.")
 	@GetMapping("/category-summary")
 	public ResponseEntity<ApiResponse<List<CategoryExpenseSummary>>> getCategorySummary(@RequestParam Double amount){
 		
@@ -283,6 +345,9 @@ public class ExpenseController {
 		return ResponseEntity.ok(apiResponse);
 	}
 	
+	@Operation(
+		    summary = "Get expenses with dynamic sorting",
+		    description = "USER can retrieve only their own expenses, while ADMIN can retrieve expenses belonging to all users.")
 	@GetMapping("/dynamic-sorting")
 	public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getDynamicSortedExpensesWithUser(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy, @RequestParam String direction){
 		

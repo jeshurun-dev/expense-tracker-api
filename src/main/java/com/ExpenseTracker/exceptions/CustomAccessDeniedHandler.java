@@ -26,7 +26,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler{
 		response.setStatus(HttpStatus.FORBIDDEN.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		
-		ApiResponse<Object> apiResponse = new ApiResponse<Object>(false, "Access Denied. Administrator privileges are requried", null);
+		ApiResponse<Object> apiResponse = new ApiResponse<Object>(false, "You do not have permission to access this resource", null);
 		
 		new ObjectMapper().writeValue(response.getOutputStream(), apiResponse);
 	}

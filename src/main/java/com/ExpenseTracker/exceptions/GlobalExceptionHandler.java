@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
 		
 		ApiResponse<MessageResponse> apiResponse = new ApiResponse<MessageResponse>(false, ex.getMessage(), null);
 		
-		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(apiResponse);
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(apiResponse);
 	}
 	
 	@ExceptionHandler(InvalidPasswordException.class)
@@ -65,7 +65,7 @@ public class GlobalExceptionHandler {
 		
 		ApiResponse<MessageResponse> apiResponse = new ApiResponse<MessageResponse>(false, "Invalid Email or password", null);
 		
-		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(apiResponse);
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(apiResponse);
 	}
 }
 

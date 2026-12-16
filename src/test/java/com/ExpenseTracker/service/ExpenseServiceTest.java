@@ -70,6 +70,7 @@ class ExpenseServiceTest {
 		//2. create a user
 		UserEntity user = new UserEntity("Test User", "test@gmail.com");
 		user.setId(10);
+		user.setRole("USER");
 		
 		//3. create an expense belonging to that user
 		ExpenseEntity expense = new ExpenseEntity("Groceries",500,"FOOD","Monthly Groceries");
@@ -126,6 +127,7 @@ class ExpenseServiceTest {
 		
 		UserEntity userB = new UserEntity("User B","test@gmail.com");
 		userB.setId(20);
+		userB.setRole("USER");
 		
 		ExpenseEntity expense = new ExpenseEntity("Groceries",500.00,"FOOD","Bought Groceries");
 		expense.setId(1);

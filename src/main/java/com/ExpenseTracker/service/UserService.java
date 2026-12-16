@@ -1,6 +1,8 @@
 package com.ExpenseTracker.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -8,10 +10,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.ExpenseTracker.dto.PasswordUpdateRequest;
-import com.ExpenseTracker.dto.UserDetailsResponse;
 import com.ExpenseTracker.dto.UserRequest;
 import com.ExpenseTracker.dto.UserResponse;
 import com.ExpenseTracker.entity.UserEntity;
+import com.ExpenseTracker.exceptions.AccessDeniedException;
 import com.ExpenseTracker.exceptions.InvalidPasswordException;
 import com.ExpenseTracker.exceptions.UserNotFoundException;
 import com.ExpenseTracker.repository.UserRepository;
@@ -23,9 +25,12 @@ public class UserService {
 	
 	private final PasswordEncoder passwordEncoder;
 	
-	public UserService(UserRepository repository, PasswordEncoder passwordEncoder) {
+	private final EmailService emailService;
+	
+	public UserService(UserRepository repository, PasswordEncoder passwordEncoder, EmailService emailService) {
 		this.repository = repository;
 		this.passwordEncoder = passwordEncoder;
+		this.emailService = emailService;
 	}
 	
 	private static final Logger logger = org.slf4j.LoggerFactory.getLogger(UserService.class);
@@ -50,7 +55,7 @@ public class UserService {
 		UserEntity user = new UserEntity(request.getName(), 
 				request.getEmail(), passwordEncoder.encode(request.getPassword()));
 		
-		//only users can create new users/accounts. There will be default admins added directly to DB
+		//only users can create new users/accounts. There will be default admin added directly to DB
 		user.setRole("USER");
 		
 		logger.info("Adding new user: {}", request.getName());
@@ -71,7 +76,6 @@ public class UserService {
 	public UserResponse getUserById(int id) {
 		
 		UserEntity user = repository.findById(id).orElseThrow(() -> {
-			logger.error("User not found with id: {}",id);
 			return new UserNotFoundException("User not found");
 			});
 		
@@ -92,15 +96,65 @@ public class UserService {
 		repository.save(user);
 		
 		return "Password updated successfully";
-		
+	}
+	
+	public String forgotPassword(String email) {
+
+	    UserEntity user = repository.findByEmail(email).orElse(null);
+
+	    if (user == null) {
+	        return "If the email is registered, a password reset email will be sent.";
+	    }
+
+	    String token = UUID.randomUUID().toString();
+
+	    user.setResetToken(token);
+	    user.setResetTokenExpiry(LocalDateTime.now().plusMinutes(15));
+
+	    repository.save(user);
+
+	    emailService.sendResetEmail(user.getEmail(), token);
+
+	    return "If the email is registered, a password reset email will be sent.";
+	}
+	
+	public String resetPassword(String token, String newPassword) {
+
+	    UserEntity user = repository.findByResetToken(token)
+	            .orElseThrow(() -> new InvalidPasswordException("Invalid reset token"));
+
+	    if (user.getResetTokenExpiry() == null ||
+	            user.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
+
+	        throw new InvalidPasswordException("Reset token has expired");
+	    }
+	    
+	    user.setPassword(passwordEncoder.encode(newPassword));
+
+	    user.setResetToken(null);
+	    user.setResetTokenExpiry(null);
+
+	    repository.save(user);
+
+	    return "Password reset successfully";
 	}
 
 	public UserResponse deleteUserById(int id) {
 		
 		UserEntity user = repository.findById(id).orElseThrow(() -> {
-			logger.error("User not found with id: {}",id);
 			return new UserNotFoundException("User not found");
 			});
+		
+		UserEntity currentUser = getCurrentUser();
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			if(currentUser.getId() == id) {
+				throw new AccessDeniedException("Admin cannot delete their own account");
+			}
+		}
+		else if(currentUser.getId() != id) {
+			throw new org.springframework.security.access.AccessDeniedException("Users can only delete their own account");
+		}
 		
 		repository.deleteById(id);
 		

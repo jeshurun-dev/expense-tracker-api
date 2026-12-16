@@ -99,14 +99,22 @@ public class ExpenseService {
 	
 	public List<ExpenseResponse> getAllExpenses(int page, int size) {
 		
-		Pageable pageable = PageRequest.of(page, size);
-		
-		Page<ExpenseEntity> pageResult = repository.findAll(pageable);
-		
-		logger.info("expenses fetched successfully");
-		//page<T> contains not just records, but total pages, total elements, current page and page size, etc
-		
-		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
+		UserEntity currentUser = getCurrentUser();
+
+	    Pageable pageable = PageRequest.of(page, size);
+
+	    Page<ExpenseEntity> pageResult;
+
+	    if (currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+	        pageResult = repository.findAll(pageable);
+	    } else {
+	        pageResult = repository.findByUserId(currentUser.getId(), pageable);
+	    }
+
+	    logger.info("Expenses fetched successfully for user {}", currentUser.getId());
+
+	    return pageResult.getContent().stream()
+	            .map(expense -> mapToResponse(expense)).toList();
 	}
 	
 	public UserDetailsResponse getExpensesByUser() {
@@ -123,8 +131,10 @@ public class ExpenseService {
 		});
 		
 		UserEntity currentUser = getCurrentUser();
-		
-		validateOwnership(expense, currentUser);
+
+		if (!currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+		    validateOwnership(expense, currentUser);
+		}
 
 		return mapToResponse(expense);
 	}
@@ -182,24 +192,42 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		return repository.findByCategoryAndUserId(category, currentUser.getId())
-				.stream().map(expense -> mapToResponse(expense)).toList();
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")){
+			return repository.findByCategory(category)
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
+		else {
+			return repository.findByCategoryAndUserId(category, currentUser.getId())
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
 	}
 	
 	public List<ExpenseResponse> getExpenseByTitle(String title) {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		return repository.findByTitleAndUserId(title, currentUser.getId())
-				.stream().map(expense -> mapToResponse(expense)).toList();
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			return repository.findByTitle(title)
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
+		else {
+			return repository.findByTitleAndUserId(title, currentUser.getId())
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
 	}
 
 	public List<ExpenseResponse> getExpenseByCategoryAndTitle(String category, String title) {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		return repository.findByCategoryAndTitleAndUserId(category, title, currentUser.getId())
-				.stream().map(expense -> mapToResponse(expense)).toList();
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			return repository.findByCategoryAndTitle(category, title)
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
+		else {
+			return repository.findByCategoryAndTitleAndUserId(category, title, currentUser.getId())
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
 	}
 
 	public List<ExpenseResponse> getSortedExpenses(String sortBy) {
@@ -208,8 +236,14 @@ public class ExpenseService {
 		
 		Sort sort = Sort.by(sortBy);
 		
-		return repository.findByUserId(currentUser.getId(),sort)
-				.stream().map(expense -> mapToResponse(expense)).toList();
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			return repository.findAll(sort).stream()
+					.map(expense -> mapToResponse(expense)).toList();
+		}
+		else {
+			return repository.findByUserId(currentUser.getId(),sort)
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
 	}
 
 	public List<ExpenseResponse> getSortedExpensesDescending(String sortBy) {
@@ -218,8 +252,14 @@ public class ExpenseService {
 		
 		Sort sort = Sort.by(sortBy).descending();
 		
-		return repository.findByUserId(currentUser.getId(), sort)
-				.stream().map(expense -> mapToResponse(expense)).toList();
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			return repository.findAll(sort).stream()
+					.map(expense -> mapToResponse(expense)).toList();
+		}
+		else {
+			return repository.findByUserId(currentUser.getId(),sort)
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}
 	}
 
 	public List<ExpenseResponse> getPaginatedAndSortedExpenses(int page, int size, String sortBy) {
@@ -228,8 +268,14 @@ public class ExpenseService {
 		
 		Pageable pageable  = PageRequest.of(page, size, Sort.by(sortBy));
 		
-		return repository.findByUserId(currentUser.getId() ,pageable)
-				.stream().map(expense -> mapToResponse(expense)).toList();
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			return repository.findAll(pageable).stream()
+					.map(expense -> mapToResponse(expense)).toList();
+		}
+		else {
+			return repository.findByUserId(currentUser.getId() ,pageable)
+					.stream().map(expense -> mapToResponse(expense)).toList();
+		}	
 	}
 
 	public List<ExpenseResponse> getPaginatedAndSortedExpensesDesc(int page, int size, String sortBy) {
@@ -238,7 +284,14 @@ public class ExpenseService {
 		
 		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
 		
-		Page<ExpenseEntity> pageResult = repository.findByUserId(currentUser.getId(), pageable);
+		Page<ExpenseEntity> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.findAll(pageable);
+		}
+		else {
+			pageResult = repository.findByUserId(currentUser.getId(), pageable);
+		}
 		
 		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
 	}
@@ -249,7 +302,14 @@ public class ExpenseService {
 		
 		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
 		
-		Page<ExpenseEntity> pageResult = repository.findByCategoryAndUserId(category, currentUser.getId() ,pageable);
+		Page<ExpenseEntity> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.findByCategory(category, pageable);
+		}
+		else {
+			pageResult = repository.findByCategoryAndUserId(category, currentUser.getId() ,pageable);
+		}
 		
 		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
 	}
@@ -260,7 +320,15 @@ public class ExpenseService {
 
 		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
 		
-		Page<ExpenseEntity> pageResult = repository.findByTitleContainingIgnoreCaseAndUserId(keyword, currentUser.getId(), pageable);
+		
+		Page<ExpenseEntity> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.findByTitleContainingIgnoreCase(keyword, pageable);
+		}
+		else {
+			pageResult = repository.findByTitleContainingIgnoreCaseAndUserId(keyword, currentUser.getId(), pageable);
+		}
 		
 		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
 	}
@@ -271,7 +339,14 @@ public class ExpenseService {
 
 		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
 		
-		Page<ExpenseEntity> pageResult = repository.findByAmountGreaterThanAndUserId(amount, currentUser.getId(), pageable);
+		Page<ExpenseEntity> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.findByAmountGreaterThan(amount, pageable);
+		}
+		else {
+			pageResult = repository.findByAmountGreaterThanAndUserId(amount, currentUser.getId(), pageable);			
+		}
 		
 		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
 	}
@@ -283,7 +358,14 @@ public class ExpenseService {
 		
 		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
 		
-		Page<ExpenseEntity> pageResult = repository.findByAmountBetweenAndUserId(minAmount, maxAmount,currentUser.getId(), pageable);
+		Page<ExpenseEntity> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.findByAmountBetween(minAmount, maxAmount, pageable);
+		}
+		else {
+			pageResult = repository.findByAmountBetweenAndUserId(minAmount, maxAmount,currentUser.getId(), pageable);
+		}
 		
 		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
 	}
@@ -294,7 +376,14 @@ public class ExpenseService {
 
 		Pageable pageable = PageRequest.of(page, size);
 		
-		Page<ExpenseEntity> pageResult = repository.findExpensesByCategoryAndKeyword(currentUser.getId(), category, keyword, pageable);
+		Page<ExpenseEntity> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.findExpensesByCategoryAndKeyword(category, keyword, pageable);
+		}
+		else {
+			pageResult = repository.findExpensesByCategoryAndKeyword(currentUser.getId(), category, keyword, pageable);
+		}
 		
 		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
 	}
@@ -305,7 +394,14 @@ public class ExpenseService {
 
 		Pageable pageable = PageRequest.of(page, size);
 		
-		Page<ExpenseEntity> pageResult = repository.findByAmountAndKeywordAndUserId(currentUser.getId(), amount, keyword, pageable);
+		Page<ExpenseEntity> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.findByAmountAndKeyword(amount, keyword, pageable);
+		}
+		else {
+			pageResult = repository.findByAmountAndKeywordAndUserId(currentUser.getId(), amount, keyword, pageable);
+		}
 		
 		return pageResult.getContent().stream().map(expense -> mapToResponse(expense)).toList();
 	}
@@ -315,19 +411,42 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 
-		return repository.getTotalAmountByCategoryAndUserId(currentUser.getId() ,category); 
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			return repository.getTotalAmountByCategory(category);
+		}
+		else {
+			return repository.getTotalAmountByCategoryAndUserId(currentUser.getId() ,category); 
+		}
 	}
 
 	public Map<String, Object> getExpensesOverview() {
 	
 		UserEntity currentUser = getCurrentUser();
-		Integer userId = currentUser.getId();
 		
-		Double totalExpense = repository.getTotalExpensesByUserId(userId);
-	    Double avgExpenses = repository.getAvgExpensesByUserId(userId);
-	    Double maxExpense = repository.getHighestExpenseByUserId(userId);
-	    Double minExpense = repository.getLowestExpenseByUserId(userId);
-	    Long expenseCount = repository.getExpensesCountByUserId(userId);
+		Double totalExpense;
+	    Double avgExpenses;
+	    Double maxExpense;
+	    Double minExpense;
+	    Long expenseCount;
+		
+	    if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+	    	
+	    	totalExpense = repository.getTotalExpenses();
+		    avgExpenses = repository.getAvgExpenses();
+		    maxExpense = repository.getHighestExpense();
+		    minExpense = repository.getLowestExpense();
+		    expenseCount = repository.getExpensesCount();
+	    }
+	    else {
+	    	
+			Integer userId = currentUser.getId();
+
+			totalExpense = repository.getTotalExpensesByUserId(userId);
+		    avgExpenses = repository.getAvgExpensesByUserId(userId);
+		    maxExpense = repository.getHighestExpenseByUserId(userId);
+		    minExpense = repository.getLowestExpenseByUserId(userId);
+		    expenseCount = repository.getExpensesCountByUserId(userId);
+	    }
 		
 		Map<String, Object> expensesOverview = new HashMap<>();
 		
@@ -342,10 +461,19 @@ public class ExpenseService {
 
 	public List<ExpenseUserResponse> getExpensesAndUser(int page, int size, String sortBy) {
 		
+		UserEntity currentUser = getCurrentUser();
+		
 		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
 		
-		Page<ExpenseUserResponse> pageResult = repository.getAllExpensesAndUsers(pageable);
+		Page<ExpenseUserResponse> pageResult = null;
 		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.getAllExpensesAndUsers(pageable);
+		}
+		else {
+			pageResult = repository.getExpensesAndUsersByUserId(currentUser.getId(), pageable);
+		}
+
 		return pageResult.getContent();
 	}
 
@@ -353,7 +481,12 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		return repository.getCategorySummary(currentUser.getId(), amount);
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			return repository.getCategorySummary(amount);
+		}
+		else {
+			return repository.getCategorySummary(currentUser.getId(), amount);
+		}
 	}
 
 	public List<ExpenseResponse> getDynamicSortedExpenses(int page, int size, String sortBy, String direction) {
@@ -364,7 +497,14 @@ public class ExpenseService {
 		
 		Pageable pageable = PageRequest.of(page, size, sort);
 		
-		Page<ExpenseResponse> pageResult = repository.getDynamicSortedExpenses(currentUser.getId(), pageable);
+		Page<ExpenseResponse> pageResult = null;
+		
+		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+			pageResult = repository.getDynamicSortedExpenses(pageable);
+		}
+		else {
+			pageResult = repository.getDynamicSortedExpenses(currentUser.getId(), pageable);
+		}
 		
 		return pageResult.getContent();
 	}

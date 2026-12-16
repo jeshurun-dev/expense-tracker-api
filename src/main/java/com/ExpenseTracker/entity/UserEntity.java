@@ -1,9 +1,11 @@
 package com.ExpenseTracker.entity;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,7 +27,11 @@ public class UserEntity {
 	
 	private String role;
 	
-	@OneToMany(mappedBy = "user")
+	private String resetToken;
+	
+	private LocalDateTime resetTokenExpiry;
+	
+	@OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE)
 	@JsonManagedReference
 	private List<ExpenseEntity> expenses;
 	
@@ -93,5 +99,20 @@ public class UserEntity {
 		this.email = email;
 	}
 	
+	public String getResetToken() {
+	    return resetToken;
+	}
+
+	public void setResetToken(String resetToken) {
+	    this.resetToken = resetToken;
+	}
+
+	public LocalDateTime getResetTokenExpiry() {
+	    return resetTokenExpiry;
+	}
+
+	public void setResetTokenExpiry(LocalDateTime resetTokenExpiry) {
+	    this.resetTokenExpiry = resetTokenExpiry;
+	}
 	
 }

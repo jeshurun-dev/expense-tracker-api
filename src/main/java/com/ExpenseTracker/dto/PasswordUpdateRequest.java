@@ -1,13 +1,16 @@
 package com.ExpenseTracker.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class PasswordUpdateRequest {
 
-	@Size(min = 8, message ="password cannot be lesser than 8 characters")
+	@NotBlank(message = "Old password is required")
+	@Size(min = 6, message = "Password cannot be less than 6 characters")
 	private String oldPassword;
-	
-	@Size(min = 8, message ="password cannot be lesser than 8 characters")
+
+	@NotBlank(message = "New password is required")
+	@Size(min = 6, message = "Password cannot be less than 6 characters")
 	private String newPassword;
 
 	public PasswordUpdateRequest(String oldPassword, String newPassword) {

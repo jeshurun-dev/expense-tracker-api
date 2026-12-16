@@ -1,9 +1,15 @@
 package com.ExpenseTracker.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
 public class LoginRequest {
 	
+	@NotBlank(message = "Email is required")
+	@Email(message = "Please use a valid email format")
 	private String email;
-	
+
+	@NotBlank(message = "Password is required")
 	private String password;
 	
 	public LoginRequest() {

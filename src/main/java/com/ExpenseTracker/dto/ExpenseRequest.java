@@ -1,14 +1,14 @@
 package com.ExpenseTracker.dto;
 
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 public class ExpenseRequest {
 	
 	@NotBlank(message = "Title is required")
 	private String title;
 	
-	@Min(1)
+	@Positive(message = "Amount must be greater than zero")
 	private double amount;
 	
 	@NotBlank(message = "Category is required")

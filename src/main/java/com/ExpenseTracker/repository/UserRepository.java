@@ -12,4 +12,6 @@ public interface UserRepository extends JpaRepository<UserEntity, Integer>{
 
 	Optional<UserEntity> findByEmail(String email);
 	
+	Optional<UserEntity> findByResetToken(String resetToken);
+	
 }
