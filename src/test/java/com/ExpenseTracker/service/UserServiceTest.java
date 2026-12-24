@@ -30,9 +30,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.ExpenseTracker.dto.PasswordUpdateRequest;
 import com.ExpenseTracker.dto.UserRequest;
 import com.ExpenseTracker.dto.UserResponse;
-import com.ExpenseTracker.entity.ExpenseEntity;
 import com.ExpenseTracker.entity.UserEntity;
 import com.ExpenseTracker.exceptions.AccessDeniedException;
+import com.ExpenseTracker.exceptions.DuplicateEmailException;
 import com.ExpenseTracker.exceptions.InvalidPasswordException;
 import com.ExpenseTracker.exceptions.UserNotFoundException;
 import com.ExpenseTracker.repository.UserRepository;
@@ -89,6 +89,21 @@ public class UserServiceTest {
 		assertNotNull(savedUser);
 		assertEquals("encodedPassword123", savedUser.getPassword());
 		assertEquals("USER", savedUser.getRole());
+	}
+	
+	@Test
+	void addUser_shouldThrowException_whenEmailAlreadyExists() {
+		
+		UserRequest request = new UserRequest();
+		request.setEmail("existing@example.com");
+		
+		when(userRepo.findByEmail("existing@example.com")).thenReturn(Optional.of(new UserEntity()));
+		
+		assertThrows(DuplicateEmailException.class, 
+				() -> userService.addUser(request)
+				);
+		
+		verify(userRepo, never()).save(any(UserEntity.class));
 	}
 	
 	@Test

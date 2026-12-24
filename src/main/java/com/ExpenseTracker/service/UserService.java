@@ -14,6 +14,7 @@ import com.ExpenseTracker.dto.UserRequest;
 import com.ExpenseTracker.dto.UserResponse;
 import com.ExpenseTracker.entity.UserEntity;
 import com.ExpenseTracker.exceptions.AccessDeniedException;
+import com.ExpenseTracker.exceptions.DuplicateEmailException;
 import com.ExpenseTracker.exceptions.InvalidPasswordException;
 import com.ExpenseTracker.exceptions.UserNotFoundException;
 import com.ExpenseTracker.repository.UserRepository;
@@ -52,6 +53,10 @@ public class UserService {
 	}
 	
 	public UserResponse addUser(UserRequest request) {
+		
+		if (repository.findByEmail(request.getEmail()).isPresent()) {
+		    throw new DuplicateEmailException("Email is already registered");   
+		}
 		
 		UserEntity user = new UserEntity(request.getName(), 
 				request.getEmail(), passwordEncoder.encode(request.getPassword()));

@@ -67,5 +67,13 @@ public class GlobalExceptionHandler {
 		
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(apiResponse);
 	}
+	
+	@ExceptionHandler(DuplicateEmailException.class)
+	public ResponseEntity<ApiResponse<MessageResponse>> handleDuplicateEmailException(DuplicateEmailException ex){
+		
+		ApiResponse<MessageResponse> response = new ApiResponse<MessageResponse>(false, ex.getMessage(), null);
+		
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+	}
 }
 

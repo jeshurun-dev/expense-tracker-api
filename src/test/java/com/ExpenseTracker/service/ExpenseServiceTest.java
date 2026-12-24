@@ -988,6 +988,40 @@ class ExpenseServiceTest {
 	}
 	
 	@Test
+	void getExpensesOverview_WhenUserHasNoExpenses() {
+
+	    mockAuthenticatedUser();
+
+	    UserEntity user = new UserEntity("Test User", "test@gmail.com");
+	    user.setId(10);
+	    user.setRole("USER");
+
+	    when(userRepo.findByEmail("test@gmail.com"))
+	            .thenReturn(Optional.of(user));
+
+	    when(expenseRepo.getTotalExpensesByUserId(10)).thenReturn(null);
+	    when(expenseRepo.getAvgExpensesByUserId(10)).thenReturn(null);
+	    when(expenseRepo.getHighestExpenseByUserId(10)).thenReturn(null);
+	    when(expenseRepo.getLowestExpenseByUserId(10)).thenReturn(null);
+	    when(expenseRepo.getExpensesCountByUserId(10)).thenReturn(0L);
+
+	    Map<String, Object> response = expenseService.getExpensesOverview();
+
+	    assertNotNull(response);
+	    assertEquals(0.0, (Double) response.get("Total Expenses"), 0.001);
+	    assertEquals(0.0, (Double) response.get("Average Expenses"), 0.001);
+	    assertEquals(0.0, (Double) response.get("Highest Expense"), 0.001);
+	    assertEquals(0.0, (Double) response.get("Lowest Expense"), 0.001);
+	    assertEquals(0L, response.get("Expenses Count"));
+
+	    verify(expenseRepo).getTotalExpensesByUserId(10);
+	    verify(expenseRepo).getAvgExpensesByUserId(10);
+	    verify(expenseRepo).getHighestExpenseByUserId(10);
+	    verify(expenseRepo).getLowestExpenseByUserId(10);
+	    verify(expenseRepo).getExpensesCountByUserId(10);
+	}
+	
+	@Test
 	void getCategorySummaryAboveAmount_WhenUserExistsAndRoleIsUser() {
 		
 		mockAuthenticatedUser();

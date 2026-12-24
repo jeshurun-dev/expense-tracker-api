@@ -448,6 +448,11 @@ public class ExpenseService {
 		    expenseCount = repository.getExpensesCountByUserId(userId);
 	    }
 	    
+	    totalExpense = totalExpense == null ? 0.0 : totalExpense;
+	    avgExpenses = avgExpenses == null ? 0.0 : avgExpenses;
+	    maxExpense = maxExpense == null ? 0.0 : maxExpense;
+	    minExpense = minExpense == null ? 0.0 : minExpense;
+	    
 	    totalExpense = Math.round(totalExpense * 100.0) / 100.0;
 	    avgExpenses = Math.round(avgExpenses * 100.0) / 100.0;
 	    maxExpense = Math.round(maxExpense * 100.0) / 100.0;

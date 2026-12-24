@@ -81,8 +81,6 @@ public class SecurityConfig {
 		    		        "/v3/api-docs/**"
 		    		)
 		    		.permitAll()
-		    		.requestMatchers(HttpMethod.GET,"/users/my-expenses")
-		    		.hasAnyRole("USER","ADMIN")
 		    		.requestMatchers(HttpMethod.GET,"/users/**")
 		    		.hasRole("ADMIN")
 		    		.requestMatchers(HttpMethod.PATCH,"/users/change-password")
@@ -90,6 +88,8 @@ public class SecurityConfig {
 		    		.requestMatchers(HttpMethod.DELETE,"/users/delete-user/*")
 		    		.hasAnyRole("USER","ADMIN")
 		    		.requestMatchers(HttpMethod.POST,"/expense/add-expense")
+		    		.hasAnyRole("USER","ADMIN")
+		    		.requestMatchers(HttpMethod.GET,"/expense/my-expenses")
 		    		.hasAnyRole("USER","ADMIN")
 		    		.requestMatchers(HttpMethod.PUT,"/expense/*")
 		    		.hasAnyRole("USER","ADMIN")
