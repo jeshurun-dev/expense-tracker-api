@@ -333,12 +333,12 @@ public class ExpenseController {
 	}
 	
 	@Operation(
-		    summary = "Get category-wise expense summary",
+		    summary = "Get category-wise expense summary exceeding the specified minimum amount",
 		    description = "USER receives aggregated results based only on their own expenses, while ADMIN receives results across all users' expenses.")
 	@GetMapping("/category-summary")
-	public ResponseEntity<ApiResponse<List<CategoryExpenseSummary>>> getCategorySummary(@RequestParam Double amount){
+	public ResponseEntity<ApiResponse<List<CategoryExpenseSummary>>> getCategorySummaryAboveAmount(@RequestParam Double amount){
 		
-		List<CategoryExpenseSummary> response = service.getCategorySummary(amount);
+		List<CategoryExpenseSummary> response = service.getCategorySummaryAboveAmount(amount);
 		
 		ApiResponse<List<CategoryExpenseSummary>> apiResponse = new ApiResponse<List<CategoryExpenseSummary>>(true, "Category Summary", response);
 		

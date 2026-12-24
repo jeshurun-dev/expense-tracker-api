@@ -447,6 +447,11 @@ public class ExpenseService {
 		    minExpense = repository.getLowestExpenseByUserId(userId);
 		    expenseCount = repository.getExpensesCountByUserId(userId);
 	    }
+	    
+	    totalExpense = Math.round(totalExpense * 100.0) / 100.0;
+	    avgExpenses = Math.round(avgExpenses * 100.0) / 100.0;
+	    maxExpense = Math.round(maxExpense * 100.0) / 100.0;
+	    minExpense = Math.round(minExpense * 100.0) / 100.0;
 		
 		Map<String, Object> expensesOverview = new HashMap<>();
 		
@@ -477,15 +482,15 @@ public class ExpenseService {
 		return pageResult.getContent();
 	}
 
-	public List<CategoryExpenseSummary> getCategorySummary(Double amount) {
+	public List<CategoryExpenseSummary> getCategorySummaryAboveAmount(Double amount) {
 		
 		UserEntity currentUser = getCurrentUser();
 		
 		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
-			return repository.getCategorySummary(amount);
+			return repository.getCategorySummaryAboveAmount(amount);
 		}
 		else {
-			return repository.getCategorySummary(currentUser.getId(), amount);
+			return repository.getCategorySummaryAboveAmount(currentUser.getId(), amount);
 		}
 	}
 

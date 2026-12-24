@@ -1,4 +1,4 @@
-package com.ExpenseTracker;
+package com.ExpenseTracker.service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;

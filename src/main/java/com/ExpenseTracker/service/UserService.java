@@ -50,6 +50,7 @@ public class UserService {
 		return user;
 		
 	}
+	
 	public UserResponse addUser(UserRequest request) {
 		
 		UserEntity user = new UserEntity(request.getName(), 
@@ -153,7 +154,7 @@ public class UserService {
 			}
 		}
 		else if(currentUser.getId() != id) {
-			throw new org.springframework.security.access.AccessDeniedException("Users can only delete their own account");
+			throw new AccessDeniedException("Users can only delete their own account");
 		}
 		
 		repository.deleteById(id);

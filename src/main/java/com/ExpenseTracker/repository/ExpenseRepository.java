@@ -109,10 +109,10 @@ public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Integer>
 	        Pageable pageable);
 
 	@Query("SELECT new com.ExpenseTracker.dto.CategoryExpenseSummary(e.category, SUM(e.amount)) FROM ExpenseEntity e GROUP BY e.category HAVING SUM(e.amount) > :amount")
-	List<CategoryExpenseSummary> getCategorySummary(@Param("amount") Double amount);
+	List<CategoryExpenseSummary> getCategorySummaryAboveAmount(@Param("amount") Double amount);
 	
 	@Query("SELECT new com.ExpenseTracker.dto.CategoryExpenseSummary(e.category, SUM(e.amount)) FROM ExpenseEntity e WHERE e.user.id = :userId GROUP BY e.category HAVING SUM(e.amount) > :amount")
-	List<CategoryExpenseSummary> getCategorySummary(@Param("userId") Integer userId, @Param("amount") Double amount);
+	List<CategoryExpenseSummary> getCategorySummaryAboveAmount(@Param("userId") Integer userId, @Param("amount") Double amount);
 	
 	@Query("SELECT new com.ExpenseTracker.dto.ExpenseResponse(e.id, e.title, e.amount, e.category, e.description, e.user.name) FROM ExpenseEntity e")
 	Page<ExpenseResponse> getDynamicSortedExpenses(Pageable pageable);
