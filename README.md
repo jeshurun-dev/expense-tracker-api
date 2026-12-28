@@ -252,7 +252,7 @@ mvnw.cmd test
 
 Latest test results:
 
-- Total tests: 51
+- Total tests: 50
 - Failures: 0
 - Errors: 0
 - Skipped: 0
