@@ -137,9 +137,20 @@ public class ExpenseService {
 	public UserDetailsResponse getExpensesByUser() {
 		
 		UserEntity user = getCurrentUser();
-		
-		return new UserDetailsResponse(user.getId(), user.getName(), user.getEmail(), user.getExpenses());
-	}
+
+	    List<ExpenseResponse> expenses =
+	        repository.findByUserId(user.getId(), Sort.by("id"))
+	            .stream()
+	            .map(expense -> mapToResponse(expense))
+	            .toList();
+	    
+	    return new UserDetailsResponse(
+	    		user.getId(),
+	    		user.getName(),
+	    		user.getEmail(),
+	    		expenses
+	    		);
+		}
 	
 	public ExpenseResponse getExpenseById(int id) {
 		

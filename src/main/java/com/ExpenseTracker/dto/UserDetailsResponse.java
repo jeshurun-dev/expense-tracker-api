@@ -2,43 +2,37 @@ package com.ExpenseTracker.dto;
 
 import java.util.List;
 
-import com.ExpenseTracker.entity.ExpenseEntity;
-
 public class UserDetailsResponse {
 
-	private int userId;
-	
-	private String name;
-	
-	private String email;
+    private int userId;
+    private String name;
+    private String email;
+    private List<ExpenseResponse> expenses;
 
-	private List<ExpenseEntity> expenses;
+    public UserDetailsResponse(
+            int userId,
+            String name,
+            String email,
+            List<ExpenseResponse> expenses) {
+        this.userId = userId;
+        this.name = name;
+        this.email = email;
+        this.expenses = expenses;
+    }
 
-	public UserDetailsResponse(int userId, String name, String email, List<ExpenseEntity> expenses) {
-		this.userId = userId;
-		this.name = name;
-		this.email = email;
-		this.setExpenses(expenses);
-	}
+    public int getUserId() {
+        return userId;
+    }
 
-	public int getUserId() {
-		return userId;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getEmail() {
+        return email;
+    }
 
-	public String getEmail() {
-		return email;
-	}
-
-	public List<ExpenseEntity> getExpenses() {
-		return expenses;
-	}
-
-	public void setExpenses(List<ExpenseEntity> expenses) {
-		this.expenses = expenses;
-	}
-	
+    public List<ExpenseResponse> getExpenses() {
+        return expenses;
+    }
 }
