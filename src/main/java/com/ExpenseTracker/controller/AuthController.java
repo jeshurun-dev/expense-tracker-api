@@ -56,7 +56,7 @@ public class AuthController {
 			
 			String token = jwtService.generateToken(userDetails);
 			
-			ApiResponse<String> apiResponse = new ApiResponse<String>(true, "Login Successfull", token);
+			ApiResponse<String> apiResponse = new ApiResponse<String>(true, "Login Successful", token);
 			
 			return ResponseEntity.ok(apiResponse);
 

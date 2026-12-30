@@ -75,5 +75,10 @@ public class GlobalExceptionHandler {
 		
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
 	}
+	
+	@ExceptionHandler(InvalidRequestException.class)
+	public ResponseEntity<ApiResponse<MessageResponse>> handleInvalidRequest(InvalidRequestException ex){
+	    return ResponseEntity.badRequest().body(new ApiResponse<MessageResponse>(false, ex.getMessage(), null));
+	}
 }
 

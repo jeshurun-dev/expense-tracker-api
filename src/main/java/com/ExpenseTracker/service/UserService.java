@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -55,23 +56,32 @@ public class UserService {
 	public UserResponse addUser(UserRequest request) {
 		
 		if (repository.findByEmail(request.getEmail()).isPresent()) {
-		    throw new DuplicateEmailException("Email is already registered");   
-		}
+			throw new DuplicateEmailException("Email is already registered");
+			}
+		UserEntity user = new UserEntity(
+				request.getName(),
+				request.getEmail(),
+				passwordEncoder.encode(request.getPassword())
+				);
 		
-		UserEntity user = new UserEntity(request.getName(), 
-				request.getEmail(), passwordEncoder.encode(request.getPassword()));
-		
-		//only users can create new users/accounts. There will be default admin added directly to DB
+		// Only users can create new accounts.
+		// The initial admin is provisioned separately.
 		user.setRole("USER");
-		
+
 		logger.info("Adding new user: {}", request.getName());
 		
-		repository.save(user);
-		
+		try {
+			repository.saveAndFlush(user);
+			}
+		catch (DataIntegrityViolationException e) {
+			throw new DuplicateEmailException("Email is already registered");
+			}
+
 		logger.info("User added successfully");
-		
+
 		return mapToResponse(user);
 	}
+
 	
 	public List<UserResponse> getAllUsers() {
 		

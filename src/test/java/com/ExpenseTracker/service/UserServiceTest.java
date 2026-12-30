@@ -82,7 +82,7 @@ public class UserServiceTest {
 		
 		ArgumentCaptor<UserEntity> captor = ArgumentCaptor.forClass(UserEntity.class);
 		
-		verify(userRepo).save(captor.capture());
+		verify(userRepo).saveAndFlush(captor.capture());
 		
 		UserEntity savedUser = captor.getValue();
 		

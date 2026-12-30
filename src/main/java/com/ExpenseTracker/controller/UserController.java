@@ -25,7 +25,7 @@ import jakarta.validation.Valid;
 
 @Tag(
 		name ="Users",
-		description = "User manangement APIs")
+		description = "User management APIs")
 @RestController
 @RequestMapping("/users")
 public class UserController {
@@ -78,7 +78,7 @@ public class UserController {
 			summary = "Change/Update password",
 			description = "Allows the authenticated user to change their own password by providing their current password and a new password. Both USER and ADMIN can use this endpoint.")
 	@PatchMapping("/change-password")
-	public ResponseEntity<ApiResponse<String>> udpateUserPassword(@Valid @RequestBody PasswordUpdateRequest request){
+	public ResponseEntity<ApiResponse<String>> updateUserPassword(@Valid @RequestBody PasswordUpdateRequest request){
 		
 		String response =  service.updatePassword(request);
 		

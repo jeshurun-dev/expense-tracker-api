@@ -288,7 +288,7 @@ public class ExpenseController {
 		
 		List<ExpenseResponse> response = service.getExpensesByAmountAndKeyword(page, size, amount, keyword);
 		
-		ApiResponse<List<ExpenseResponse>> apiResponse = new ApiResponse<List<ExpenseResponse>>(true, "Expensse fetched by amount less than "+amount+" and keyword: "+keyword, response);
+		ApiResponse<List<ExpenseResponse>> apiResponse = new ApiResponse<List<ExpenseResponse>>(true, "Expense fetched by amount less than "+amount+" and keyword: "+keyword, response);
 		
 		return ResponseEntity.ok(apiResponse);
 	}

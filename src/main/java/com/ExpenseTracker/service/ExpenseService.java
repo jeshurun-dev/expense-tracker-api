@@ -22,6 +22,7 @@ import com.ExpenseTracker.entity.ExpenseEntity;
 import com.ExpenseTracker.entity.UserEntity;
 import com.ExpenseTracker.exceptions.AccessDeniedException;
 import com.ExpenseTracker.exceptions.ExpenseNotFoundException;
+import com.ExpenseTracker.exceptions.InvalidRequestException;
 import com.ExpenseTracker.exceptions.UserNotFoundException;
 import com.ExpenseTracker.repository.ExpenseRepository;
 import com.ExpenseTracker.repository.UserRepository;
@@ -39,6 +40,22 @@ public class ExpenseService {
 	}
 	
 	private static final Logger logger = LoggerFactory.getLogger(ExpenseService.class);
+	
+	private static final List<String> ALLOWED_SORT_FIELDS = List.of("id", "title", "amount", "category", "description");
+	private static final int MAX_PAGE_SIZE = 100;
+
+	private Sort buildSort(String sortBy) {
+	    if (sortBy == null || !ALLOWED_SORT_FIELDS.contains(sortBy)) {
+	        throw new InvalidRequestException("Invalid sortBy. Allowed values: " + ALLOWED_SORT_FIELDS);
+	    }
+	    return Sort.by(sortBy);
+	}
+
+	private Pageable buildPageable(int page, int size, Sort sort) {
+	    if (page < 0) throw new InvalidRequestException("page must be 0 or greater");
+	    if (size < 1 || size > MAX_PAGE_SIZE) throw new InvalidRequestException("size must be between 1 and " + MAX_PAGE_SIZE);
+	    return PageRequest.of(page, size, sort);
+	}
 	
 	//helper method for handling null-pointer exception due to no relationship between user and expense early on(legacy DB records)
 	private ExpenseResponse mapToResponse(ExpenseEntity expense) {
@@ -101,7 +118,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 
-	    Pageable pageable = PageRequest.of(page, size);
+		Pageable pageable = buildPageable(page, size, Sort.unsorted());
 
 	    Page<ExpenseEntity> pageResult;
 
@@ -234,7 +251,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		Sort sort = Sort.by(sortBy);
+		Sort sort = buildSort(sortBy);
 		
 		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
 			return repository.findAll(sort).stream()
@@ -250,7 +267,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		Sort sort = Sort.by(sortBy).descending();
+		Sort sort = buildSort(sortBy).descending();
 		
 		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
 			return repository.findAll(sort).stream()
@@ -266,7 +283,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		Pageable pageable  = PageRequest.of(page, size, Sort.by(sortBy));
+		Pageable pageable  = buildPageable(page, size, buildSort(sortBy));
 		
 		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
 			return repository.findAll(pageable).stream()
@@ -282,7 +299,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
+		Pageable pageable = buildPageable(page, size, buildSort(sortBy).descending());
 		
 		Page<ExpenseEntity> pageResult = null;
 		
@@ -300,7 +317,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
+		Pageable pageable = buildPageable(page, size, buildSort(sortBy));
 		
 		Page<ExpenseEntity> pageResult = null;
 		
@@ -318,7 +335,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 
-		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
+		Pageable pageable = buildPageable(page, size, buildSort(sortBy));
 		
 		
 		Page<ExpenseEntity> pageResult = null;
@@ -337,7 +354,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 
-		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
+		Pageable pageable = buildPageable(page, size, buildSort(sortBy));
 		
 		Page<ExpenseEntity> pageResult = null;
 		
@@ -356,7 +373,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
+		Pageable pageable = buildPageable(page, size, buildSort(sortBy));
 		
 		Page<ExpenseEntity> pageResult = null;
 		
@@ -374,7 +391,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 
-		Pageable pageable = PageRequest.of(page, size);
+		Pageable pageable = buildPageable(page, size, Sort.unsorted());
 		
 		Page<ExpenseEntity> pageResult = null;
 		
@@ -392,7 +409,7 @@ public class ExpenseService {
 
 		UserEntity currentUser = getCurrentUser();
 
-		Pageable pageable = PageRequest.of(page, size);
+		Pageable pageable = buildPageable(page, size, Sort.unsorted());
 		
 		Page<ExpenseEntity> pageResult = null;
 		
@@ -407,16 +424,21 @@ public class ExpenseService {
 	}
 	
 	//Aggregate Queries
+	
 	public Double getTotalExpensesByCategory(String category) {
-		
-		UserEntity currentUser = getCurrentUser();
 
-		if(currentUser.getRole().equalsIgnoreCase("ADMIN")) {
-			return repository.getTotalAmountByCategory(category);
-		}
-		else {
-			return repository.getTotalAmountByCategoryAndUserId(currentUser.getId() ,category); 
-		}
+	    UserEntity currentUser = getCurrentUser();
+
+	    Double total;
+
+	    if (currentUser.getRole().equalsIgnoreCase("ADMIN")) {
+	        total = repository.getTotalAmountByCategory(category);
+	    } else {
+	        total = repository.getTotalAmountByCategoryAndUserId(
+	                currentUser.getId(), category);
+	    }
+
+	    return total == null ? 0.0 : total;
 	}
 
 	public Map<String, Object> getExpensesOverview() {
@@ -473,7 +495,7 @@ public class ExpenseService {
 		
 		UserEntity currentUser = getCurrentUser();
 		
-		Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
+		Pageable pageable = buildPageable(page, size, buildSort(sortBy));
 		
 		Page<ExpenseUserResponse> pageResult = null;
 		
@@ -503,9 +525,17 @@ public class ExpenseService {
 
 		UserEntity currentUser = getCurrentUser();
 		
-		Sort sort = direction.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+		if (direction == null ||
+		        (!direction.equalsIgnoreCase("asc") &&
+		         !direction.equalsIgnoreCase("desc"))) {
+		    throw new InvalidRequestException("Direction must be asc or desc");
+		}
+
+		Sort sort = direction.equalsIgnoreCase("desc")
+		        ? buildSort(sortBy).descending()
+		        : buildSort(sortBy).ascending();
 		
-		Pageable pageable = PageRequest.of(page, size, sort);
+		Pageable pageable = buildPageable(page, size, sort);
 		
 		Page<ExpenseResponse> pageResult = null;
 		

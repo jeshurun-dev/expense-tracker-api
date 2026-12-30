@@ -12,8 +12,6 @@ public class ExpenseResponse {
 	
 	private String description;
 	
-	private int userId;
-	
 	private String userName;
 
 	public ExpenseResponse(int id, String title, double amount, String category, String description) {
@@ -22,15 +20,6 @@ public class ExpenseResponse {
 		this.amount = amount;
 		this.category = category;
 		this.description = description;
-	}
-	
-	public ExpenseResponse(int id, String title, double amount, String category, String description, int userId) {
-		this.id = id;
-		this.title = title;
-		this.amount = amount;
-		this.category = category;
-		this.description = description;
-		this.userId = userId;
 	}
 	
 	public ExpenseResponse(int id, String title, double amount, String category, String description, String userName) {
@@ -44,10 +33,6 @@ public class ExpenseResponse {
 	
 	public String getUserName() {
 		return userName;
-	}
-	
-	public int userId() {
-		return userId;
 	}
 	
 	public int getId() {
